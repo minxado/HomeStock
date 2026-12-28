@@ -6,7 +6,8 @@ import { color, font, radius, space } from '../theme';
 export const Screen = ({ title, children }: { title: string; children: ReactNode }) => (
   <SafeAreaView style={{ flex: 1, backgroundColor: color.bg }}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.l, gap: space.l }}>
+      <ScrollView keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ padding: space.l, gap: space.l, width: '100%', maxWidth: 480, alignSelf: 'center' }}>
         <Text accessibilityRole="header" style={{ fontSize: font.title, fontWeight: '700', color: color.text }}>{title}</Text>
         {children}
       </ScrollView>

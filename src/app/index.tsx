@@ -1,20 +1,34 @@
-import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { Text } from 'react-native';
-import { useAuth } from '../features/auth/AuthProvider';
-import { supabase } from '../lib/supabase';
+import { useHousehold } from '../features/household/useHousehold';
 import { Button, Screen } from '../ui';
 
 export default function Home() {
-  const { user, logout } = useAuth();
-  const [name, setName] = useState('…');
-  useEffect(() => {
-    supabase.from('profiles').select('username').eq('id', user!.id).single()
-      .then(({ data }) => setName(data?.username ?? 'sin conexión'));
-  }, [user?.id]);
+  const { data, error, refetch } = useHousehold();
+  if (data === undefined) {
+    return (
+      <Screen title="HomeStock">
+        <Text>{error ? error.message : 'Cargando tu hogar…'}</Text>
+        <Button title="Reintentar" plain onPress={() => refetch()} />
+        <Button title="Ajustes" plain onPress={() => router.push('/settings')} />
+      </Screen>
+    );
+  }
+  if (!data) {
+    return (
+      <Screen title="Bienvenido">
+        <Text>Crea un hogar o únete al de tu familia con un código.</Text>
+        <Button title="Crear hogar" onPress={() => router.push('/household/create')} />
+        <Button title="Unirme con un código" plain onPress={() => router.push('/household/join')} />
+        <Button title="Continuar sin hogar" plain onPress={() => router.push('/settings')} />
+      </Screen>
+    );
+  }
   return (
-    <Screen title={`Hola, ${name}`}>
-      <Text>Todavía no perteneces a un hogar. Esa parte llega en un paso posterior.</Text>
-      <Button title="Cerrar sesión" plain onPress={logout} />
+    <Screen title={data.name}>
+      <Text>El catálogo y el inventario llegan en las próximas etapas.</Text>
+      <Button title="Familia" onPress={() => router.push('/family')} />
+      <Button title="Ajustes" plain onPress={() => router.push('/settings')} />
     </Screen>
   );
 }

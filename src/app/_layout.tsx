@@ -1,8 +1,10 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Text } from 'react-native';
 import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
 import { envProblem } from '../lib/env';
+import { queryClient } from '../lib/queryClient';
 import { Screen } from '../ui';
 
 function Routes() {
@@ -12,6 +14,10 @@ function Routes() {
     <Stack screenOptions={{ headerShown: false, title: 'HomeStock' }}>
       <Stack.Protected guard={!!user} redirectTo="(auth)/sign-in">
         <Stack.Screen name="index" />
+        <Stack.Screen name="household/create" />
+        <Stack.Screen name="household/join" />
+        <Stack.Screen name="family" />
+        <Stack.Screen name="settings" />
       </Stack.Protected>
       <Stack.Protected guard={!user} redirectTo="index">
         <Stack.Screen name="(auth)/sign-in" />
@@ -24,5 +30,9 @@ function Routes() {
 }
 export default function Layout() {
   if (envProblem) return <Screen title="HomeStock"><Text>{envProblem}</Text></Screen>;
-  return <AuthProvider><StatusBar style="dark" /><Routes /></AuthProvider>;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider><StatusBar style="dark" /><Routes /></AuthProvider>
+    </QueryClientProvider>
+  );
 }

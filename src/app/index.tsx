@@ -1,15 +1,20 @@
+import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
-import { envProblem } from '../lib/env';
-import { color, font } from '../theme';
-import { Screen } from '../ui';
+import { useAuth } from '../features/auth/AuthProvider';
+import { supabase } from '../lib/supabase';
+import { Button, Screen } from '../ui';
 
 export default function Home() {
+  const { user, logout } = useAuth();
+  const [name, setName] = useState('…');
+  useEffect(() => {
+    supabase.from('profiles').select('username').eq('id', user!.id).single()
+      .then(({ data }) => setName(data?.username ?? 'sin conexión'));
+  }, [user?.id]);
   return (
-    <Screen title="HomeStock">
-      <Text style={{ fontSize: font.body, color: color.text }}>El inventario de tu hogar, compartido con tu familia.</Text>
-      <Text style={{ fontSize: font.body, color: envProblem ? color.danger : color.muted }}>
-        {envProblem ?? 'Variables de Supabase presentes. La conexión todavía no se comprueba.'}
-      </Text>
+    <Screen title={`Hola, ${name}`}>
+      <Text>Todavía no perteneces a un hogar. Esa parte llega en un paso posterior.</Text>
+      <Button title="Cerrar sesión" plain onPress={logout} />
     </Screen>
   );
 }

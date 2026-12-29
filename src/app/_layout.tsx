@@ -13,13 +13,16 @@ function Routes() {
   return (
     <Stack screenOptions={{ headerShown: false, title: 'HomeStock' }}>
       <Stack.Protected guard={!!user} redirectTo="(auth)/sign-in">
-        <Stack.Screen name="index" />
+        <Stack.Screen name="(tabs)" />
         <Stack.Screen name="household/create" />
         <Stack.Screen name="household/join" />
         <Stack.Screen name="family" />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="categories" />
+        <Stack.Screen name="product/new" />
+        <Stack.Screen name="product/[id]" />
       </Stack.Protected>
-      <Stack.Protected guard={!user} redirectTo="index">
+      <Stack.Protected guard={!user} redirectTo="(tabs)">
         <Stack.Screen name="(auth)/sign-in" />
         <Stack.Screen name="(auth)/sign-up" />
         <Stack.Screen name="(auth)/verify" />

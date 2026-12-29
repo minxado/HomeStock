@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Text } from 'react-native';
-import { useHousehold } from '../features/household/useHousehold';
-import { Button, Screen } from '../ui';
+import { useHousehold } from '../../features/household/useHousehold';
+import { Button, Screen } from '../../ui';
 
 export default function Home() {
   const { data, error, refetch } = useHousehold();
@@ -26,7 +26,7 @@ export default function Home() {
   }
   return (
     <Screen title={data.name}>
-      <Text>El catálogo y el inventario llegan en las próximas etapas.</Text>
+      <Text>Consulta tus productos en Catálogo. Consumir llega en la siguiente etapa.</Text>
       <Button title="Familia" onPress={() => router.push('/family')} />
       <Button title="Ajustes" plain onPress={() => router.push('/settings')} />
     </Screen>

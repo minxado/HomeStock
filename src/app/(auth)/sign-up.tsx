@@ -14,7 +14,7 @@ export default function SignUp() {
     if (code === null) router.push({ pathname: '/verify', params: { email } });
   };
   return (
-    <Screen title="Crear cuenta">
+    <Screen title="Crear cuenta" back="/sign-in">
       <Field label="Usuario" value={username} onChangeText={setUsername} autoComplete="username-new" />
       <Field label="Correo" value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" />
       <Field label="Contraseña (mínimo 8)" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />

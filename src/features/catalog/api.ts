@@ -10,7 +10,7 @@ export const units = ['unidad', 'paquete', 'kg', 'g', 'l', 'ml'].map((u) => ({ i
 function unwrap<T>({ data, error }: { data: T; error: { message: string; code?: string } | null }): T {
   if (!error) return data;
   const messages: Record<string, string> = {
-    '23505': 'Ya existe otro con ese nombre.', '23514': 'Revisa el nombre y las cantidades: unidades y paquetes van sin decimales.',
+    '23505': 'Ya existe otro con ese nombre.', '23514': 'Supabase rechazó los datos. Revisa los campos.',
     '23503': 'Está en uso y no se puede borrar.', LIST_IN_USE: 'Hay productos que usan esta lista. Cámbialos primero.',
   };
   throw new Error(messages[error.code ?? ''] ?? messages[error.message] ?? 'No se pudo completar. Revisa tu conexión.');
@@ -40,3 +40,9 @@ type Table = 'categories' | 'shopping_lists';
 export async function addName(table: Table, name: string) { unwrap(await supabase.from(table).insert({ name: name.trim() })); }
 export async function renameItem(table: Table, id: string, name: string) { unwrap(await supabase.from(table).update({ name: name.trim() }).eq('id', id)); }
 export async function deleteCategory(id: string) { unwrap(await supabase.from('categories').delete().eq('id', id)); }
+// Incluye archivados: también impiden borrar una categoría
+export function useUsage() {
+  const { user } = useAuth();
+  return useQuery({ queryKey: ['products', user?.id, 'usage'], queryFn: async () =>
+    unwrap(await supabase.from('products').select('category_id, default_list_id, archived_at')) as { category_id: string; default_list_id: string; archived_at: string | null }[] });
+}

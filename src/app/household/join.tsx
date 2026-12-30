@@ -4,22 +4,27 @@ import { useState } from 'react';
 import { useSubmit } from '../../features/auth/useSubmit';
 import { joinHousehold } from '../../features/household/api';
 import { Button, ErrorText, Field, Screen } from '../../ui';
+import { codeIssue, visible } from '../../features/catalog/validation';
+import { useDiscardGuard } from '../../ui/useDiscardGuard';
 
 export default function JoinHousehold() {
   const [value, setValue] = useState('');
   const { busy, error, run } = useSubmit();
   const client = useQueryClient();
-  const submit = () => run(async () => {
+  const guard = useDiscardGuard(value !== '');
+  const [touched, setTouched] = useState(false);
+  const issue = codeIssue(value);
+  const submit = () => { setTouched(true); if (!issue && !busy) run(async () => {
     try { await joinHousehold(value); }
     finally { await client.invalidateQueries({ queryKey: ['household'] }); }
+    guard.allowLeave();
     router.dismissTo('/');
-  });
+  }); };
   return (
-    <Screen title="Unirme a un hogar">
-      <Field label="Código de invitación" value={value} onChangeText={setValue} autoCapitalize="characters" onSubmitEditing={submit} />
+    <Screen title="Unirme a un hogar" back="/" close footer={<Button title="Unirme" onPress={submit} busy={busy} />}>
+      <Field label="Código de invitación" value={value} onChangeText={setValue} autoCapitalize="characters" onSubmitEditing={submit} onBlur={() => setTouched(true)} error={visible(issue, touched)} />
       <ErrorText>{error}</ErrorText>
-      <Button title="Unirme" onPress={submit} busy={busy} />
-      <Button title="Volver" plain onPress={() => router.dismissTo('/')} />
+      {guard.dialog}
     </Screen>
   );
 }

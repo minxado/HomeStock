@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { useSubmit } from '../../features/auth/useSubmit';
@@ -7,6 +7,7 @@ import { archiveProduct, updateProduct, useProducts } from '../../features/catal
 import { ProductForm } from '../../features/catalog/components';
 import { color, font } from '../../theme';
 import { Button, ErrorText, Screen } from '../../ui';
+import { Confirm } from '../../ui/overlays';
 
 export default function ProductDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -15,22 +16,29 @@ export default function ProductDetail() {
   const [confirm, setConfirm] = useState(false);
   const { busy, error, run } = useSubmit();
   const p = products.data?.find((x) => x.id === id);
-  const done = async () => { await client.invalidateQueries({ queryKey: ['products'] }); router.dismissTo('/catalog'); };
+  const refresh = () => client.invalidateQueries({ queryKey: ['products'] });
+  if (!p) {
+    return (
+      <Screen title="Producto" back="/catalog">
+        <Text>{products.isPending ? 'Cargando…' : products.error?.message ?? 'Producto no encontrado.'}</Text>
+      </Screen>
+    );
+  }
   return (
-    <Screen title={p?.name ?? 'Producto'}>
-      <Button title="Volver" plain onPress={() => router.dismissTo('/catalog')} />
-      {!p && <Text>{products.isPending ? 'Cargando…' : products.error?.message ?? 'Producto no encontrado.'}</Text>}
-      {p && (
+    <ProductForm key={p.id} ownId={p.id} title={p.name}
+      initial={{ name: p.name, category: p.category_id, list: p.default_list_id, unit: p.unit, stock: String(p.stock), min: String(p.min_stock) }}
+      header={<Text style={{ fontSize: font.body, color: color.text }}>Existencia: {p.stock} {p.unit}</Text>}
+      extra={(leave) => (
         <>
-          <Text style={{ fontSize: font.body, color: color.text }}>Existencia: {p.stock} {p.unit}</Text>
-          <ProductForm key={p.id}
-            initial={{ name: p.name, category: p.category_id, list: p.default_list_id, unit: p.unit, stock: String(p.stock), min: String(p.min_stock) }}
-            actions={[{ title: 'Guardar cambios', run: async (value) => { await updateProduct(p.id, value); await done(); } }]} />
           <ErrorText>{error}</ErrorText>
-          <Button title={confirm ? 'Toca otra vez para archivar' : 'Archivar producto'} plain busy={busy}
-            onPress={() => (confirm ? run(async () => { await archiveProduct(p.id); await done(); }) : setConfirm(true))} />
+          <Button title="Archivar producto" danger busy={busy} onPress={() => setConfirm(true)} />
+          {confirm && (
+            <Confirm title="Archivar producto" action="Archivar" busy={busy} onCancel={() => setConfirm(false)}
+              message={`«${p.name}» dejará de verse. Todavía no existe una forma de restaurarlo desde la app.`}
+              onConfirm={() => run(async () => { try { await archiveProduct(p.id); await refresh(); leave(); } finally { setConfirm(false); } })} />
+          )}
         </>
       )}
-    </Screen>
+      actions={[{ title: 'Guardar cambios', run: async (value, form) => { await updateProduct(p.id, value); await refresh(); form.leave(); } }]} />
   );
 }

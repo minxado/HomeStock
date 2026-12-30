@@ -1,15 +1,17 @@
 import { Href, router } from 'expo-router';
 import { ArrowLeft, CircleAlert, X } from 'lucide-react-native';
 import { ReactNode, Ref, useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, TextInputInstance, TextInputProps, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, ScrollViewInstance, Text, TextInput, TextInputInstance, TextInputProps, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { color, font, radius, space } from '../theme';
 
 const column = { width: '100%', maxWidth: 480, alignSelf: 'center' } as const;
 
-export function Screen({ title, children, back, close, footer }: {
-  title: string; children: ReactNode; back?: Href; close?: boolean; footer?: ReactNode;
+export function Screen({ title, children, back, close, footer, scrollRef, action, floating, wide }: {
+  title: string; children: ReactNode; back?: Href; close?: boolean; footer?: ReactNode; scrollRef?: Ref<ScrollViewInstance>;
+  action?: ReactNode; floating?: ReactNode; wide?: boolean;
 }) {
+  const body = wide ? [column, { maxWidth: 840 }] : column;
   const Icon = close ? X : ArrowLeft;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: color.bg }}>
@@ -23,27 +25,43 @@ export function Screen({ title, children, back, close, footer }: {
             </Pressable>
           </View>
         ) : null}
-        <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[column, { padding: space.l, gap: space.l }]}>
-          <Text accessibilityRole="header" style={{ fontSize: font.title, fontWeight: '700', color: color.text }}>{title}</Text>
+        <ScrollView ref={scrollRef} style={{ flex: 1 }} keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[body, { padding: space.l, gap: space.l, paddingBottom: floating ? 96 : space.l }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+            <Text accessibilityRole="header" style={{ flex: 1, fontSize: font.title, fontWeight: '700', color: color.text }}>{title}</Text>
+            {action}
+          </View>
           {children}
         </ScrollView>
+        {floating ? (
+          <View style={[body, { position: 'absolute', left: 0, right: 0, bottom: space.l, paddingHorizontal: space.l, alignItems: 'flex-end', pointerEvents: 'box-none' }]}>{floating}</View>
+        ) : null}
         {footer ? <View style={[column, { paddingHorizontal: space.l, paddingVertical: space.m, gap: space.s, borderTopWidth: 1, borderColor: color.line }]}>{footer}</View> : null}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
-export const Field = ({ label, error, ref, ...p }: TextInputProps & { label: string; error?: string; ref?: Ref<TextInputInstance> }) => (
+export const IconButton = ({ label, onPress, children, filled }: { label: string; onPress: () => void; children: ReactNode; filled?: boolean }) => (
+  <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+    style={{ width: filled ? 56 : 48, height: filled ? 56 : 48, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? color.primary : 'transparent' }}>
+    {children}
+  </Pressable>
+);
+export const Field = ({ label, error, ref, ...p }: TextInputProps & { label: string; error?: string; ref?: Ref<TextInputInstance> }) => {
+  const [focused, setFocused] = useState(false);
+  return (
   <View style={{ gap: space.s }}>
     <Text style={{ fontSize: font.label, fontWeight: '600', color: color.text }}>{label}</Text>
-    <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: error ? 2 : 1, borderColor: error ? color.danger : color.inputBorder, borderRadius: radius.control, paddingRight: space.m }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 2, borderColor: error ? color.danger : focused ? color.primary : color.inputBorder, borderRadius: radius.control, paddingRight: space.m }}>
       <TextInput ref={ref} accessibilityLabel={label} accessibilityHint={error} autoCapitalize="none" autoCorrect={false} {...p}
-        style={{ flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: space.m, fontSize: font.body, color: color.text }} />
+        onFocus={(e) => { setFocused(true); p.onFocus?.(e); }} onBlur={(e) => { setFocused(false); p.onBlur?.(e); }}
+        style={{ flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: space.m, fontSize: font.body, color: color.text, outlineStyle: 'solid', outlineWidth: 0 }} />
       {error ? <CircleAlert size={20} color={color.danger} /> : null}
     </View>
     {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: font.label, color: color.danger }}>{error}</Text> : null}
   </View>
-);
+  );
+};
 export function Button({ title, onPress, busy, plain, danger, link }: {
   title: string; onPress: () => void; busy?: boolean; plain?: boolean; danger?: boolean; link?: boolean;
 }) {

@@ -1,14 +1,15 @@
 import { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { color, font, radius, space } from '../theme';
 import { Button } from '.';
 
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const wide = useWindowDimensions().width >= 768;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: '#0008' }}>
-        <Pressable accessibilityLabel="Cerrar panel" onPress={onClose} style={{ flex: 1 }} />
-        <View style={{ width: '100%', maxWidth: 480, maxHeight: '85%', alignSelf: 'center', backgroundColor: color.bg, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1, justifyContent: wide ? 'center' : 'flex-end', backgroundColor: '#0008' }}>
+        <Pressable accessibilityLabel="Cerrar panel" onPress={onClose} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} />
+        <View style={{ width: '100%', maxWidth: 480, maxHeight: '85%', alignSelf: 'center', backgroundColor: color.bg, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card, borderBottomLeftRadius: wide ? radius.card : 0, borderBottomRightRadius: wide ? radius.card : 0 }}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.l, paddingBottom: space.xl, gap: space.m }}>
             <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: color.text }}>{title}</Text>
             {children}

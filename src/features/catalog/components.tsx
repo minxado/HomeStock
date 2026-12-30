@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { ReactNode, useRef, useState } from 'react';
-import { Pressable, Text, TextInputInstance, View } from 'react-native';
+import { Pressable, ScrollViewInstance, Text, TextInputInstance, View } from 'react-native';
 import { color, font, radius, space } from '../../theme';
 import { Button, ErrorText, Field, Screen } from '../../ui';
 import { useDiscardGuard } from '../../ui/useDiscardGuard';
@@ -41,6 +41,8 @@ export function ProductForm({ title, close, header, extra, ownId, initial, isNew
   const nameRef = useRef<TextInputInstance>(null);
   const stockRef = useRef<TextInputInstance>(null);
   const minRef = useRef<TextInputInstance>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const positions = useRef<{ category?: number; list?: number }>({});
   const blur = (k: keyof ProductInput) => () => setTouched((t) => ({ ...t, [k]: true }));
   const set = (k: keyof ProductInput) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
   const value = { ...form, category: form.category || categories.data?.[0]?.id || '', list: form.list || lists.data?.[0]?.id || '' };
@@ -56,33 +58,37 @@ export function ProductForm({ title, close, header, extra, ownId, initial, isNew
     min: amountIssue(form.min, form.unit),
     list: missing(lists.data, value.list, 'Crea primero una lista en Listas'),
   };
-  const labels = { name: 'Nombre', category: 'Categoría', stock: 'Cantidad actual', min: 'Mínimo', list: 'Lista' };
   const first = (Object.keys(issues) as (keyof typeof issues)[]).find((k) => issues[k]);
   const show = (k: keyof typeof issues) => visible(issues[k], attempted || touched[k]);
   const submit = (action: (typeof actions)[number]) => {
     setAttempted(true);
     if (first) {
-      ({ name: nameRef, stock: stockRef, min: minRef, category: null, list: null })[first]?.current?.focus();
+      if (first === 'category' || first === 'list') scroll.current?.scrollTo({ y: positions.current[first] ?? 0 });
+      else ({ name: nameRef, stock: stockRef, min: minRef })[first].current?.focus();
       return;
     }
     run(() => action.run(value, { reset, leave }));
   };
   return (
-    <Screen title={title} back="/catalog" close={close} footer={
+    <Screen scrollRef={scroll} title={title} back="/catalog" close={close} footer={
       <>
-        <ErrorText>{(attempted && first ? `${labels[first]}: ${issues[first]!.text}` : '') || error || categories.error?.message || lists.error?.message || ''}</ErrorText>
+        <ErrorText>{error || categories.error?.message || lists.error?.message || ''}</ErrorText>
         {actions.map((a, i) => <Button key={a.title} title={a.title} link={i > 0} busy={busy} onPress={() => submit(a)} />)}
       </>
     }>
       {header}
       <Field ref={nameRef} label="Nombre" value={form.name} onChangeText={set('name')} onBlur={blur('name')} error={show('name')} autoCapitalize="sentences" />
-      <Chips label="Categoría" items={categories.data ?? []} value={value.category} onChange={set('category')} />
-      <ErrorText>{show('category')}</ErrorText>
+      <View onLayout={(e) => { positions.current.category = e.nativeEvent.layout.y; }} style={{ gap: space.s }}>
+        <Chips label="Categoría" items={categories.data ?? []} value={value.category} onChange={set('category')} />
+        <ErrorText>{show('category')}</ErrorText>
+      </View>
       {isNew && <Chips label="Unidad" items={units} value={form.unit} onChange={set('unit')} />}
       {isNew && <Field ref={stockRef} label="Cantidad actual" value={form.stock} onChangeText={set('stock')} onBlur={blur('stock')} error={show('stock')} keyboardType="decimal-pad" />}
       <Field ref={minRef} label="Mínimo para reponer" value={form.min} onChangeText={set('min')} onBlur={blur('min')} error={show('min')} keyboardType="decimal-pad" />
-      <Chips label="Lista de compras" items={lists.data ?? []} value={value.list} onChange={set('list')} />
-      <ErrorText>{show('list')}</ErrorText>
+      <View onLayout={(e) => { positions.current.list = e.nativeEvent.layout.y; }} style={{ gap: space.s }}>
+        <Chips label="Lista de compras" items={lists.data ?? []} value={value.list} onChange={set('list')} />
+        <ErrorText>{show('list')}</ErrorText>
+      </View>
       {extra?.(leave)}
       {guard.dialog}
     </Screen>

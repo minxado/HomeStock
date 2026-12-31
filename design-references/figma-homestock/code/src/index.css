@@ -1,0 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: 'DM Sans', sans-serif;
+  --font-heading: 'Manrope', sans-serif;
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-leaf: var(--leaf);
+  --color-mist: var(--mist);
+  --color-danger: var(--danger);
+}
+
+@layer base {
+  :root {
+    --paper:#f8f8f3; --panel:#fff; --ink:#202e26; --muted:#56645a; --line:#e4e8df;
+    --leaf:#315842; --mist:#edf3e9; --danger:#a62e34;
+  }
+  [data-theme='oscuro'] {
+    color-scheme:dark;
+    --paper:#18221c; --panel:#202e25; --ink:#f2f5ee; --muted:#bdcbbc; --line:#39483e;
+    --leaf:#b9dabf; --mist:#2d4033; --danger:#ff9aa1;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body { background: var(--paper); }
+  button:not(:disabled) { cursor: pointer; }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

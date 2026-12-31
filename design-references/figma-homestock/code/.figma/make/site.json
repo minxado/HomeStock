@@ -1,0 +1,10 @@
+{
+  "description": "Helps households organize home products, manage shared shopping lists, and coordinate everyday tasks with simple, family-friendly tools.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

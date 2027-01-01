@@ -1,3 +1,4 @@
+// OBSOLETO desde 20261231000000_catalogo_maestro.sql: las subidas por hogar están desactivadas y fallará.
 // Dos cuentas de PRUEBA en hogares distintos. A necesita un producto llamado TEST FOTOS, sin foto.
 // Solo borra los archivos cuyas rutas genera este script.
 import { createClient } from '@supabase/supabase-js';

@@ -1,3 +1,4 @@
+-- Solo válida ANTES de 20261231000000_catalogo_maestro.sql: esa migración desactiva las subidas por hogar.
 -- SQL Editor, después de aplicar. Termina en ROLLBACK.
 begin;
 insert into auth.users (id, email, raw_user_meta_data) values

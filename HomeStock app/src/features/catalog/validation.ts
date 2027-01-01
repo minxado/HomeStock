@@ -2,6 +2,10 @@
 export type Issue = { text: string; live?: boolean } | null;
 export const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
+// Para buscar, no para comparar nombres: la base sí distingue las tildes
+const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const matchesSearch = (name: string, search: string) => plain(name).includes(plain(search.trim()));
+
 export function nameIssue(value: string, max: number, taken: string[] = []): Issue {
   if (!value.trim()) return { text: 'Escribe el nombre' };
   if (value.trim().length > max) return { text: `Máximo ${max} caracteres`, live: true };

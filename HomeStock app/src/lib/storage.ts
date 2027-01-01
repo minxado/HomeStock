@@ -37,5 +37,9 @@ export const storage = {
     const sealed = await aesEncryptAsync(new TextEncoder().encode(value), await AESEncryptionKey.import(hex, 'hex'));
     await AsyncStorage.setItem(name, (await sealed.combined('base64')) as string);
   }),
-  removeItem: (name: string) => serial(() => AsyncStorage.removeItem(name)),
+  removeItem: (name: string) => serial(async () => {
+    try { await AsyncStorage.removeItem(name); }
+    // Si no se puede borrar, sin la clave lo guardado ya no se puede descifrar
+    catch { await SecureStore.deleteItemAsync(KEY, options); }
+  }),
 };

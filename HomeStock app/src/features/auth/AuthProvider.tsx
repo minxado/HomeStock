@@ -1,5 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { queryClient } from '../../lib/queryClient';
 import { storage } from '../../lib/storage';
 import { STORAGE_KEY, supabase } from '../../lib/supabase';
 
@@ -38,8 +39,9 @@ export async function sendRecovery(email: string) {
   check((await supabase.auth.resetPasswordForEmail(clean(email))).error);
 }
 async function signOut() {
-  const { error } = await supabase.auth.signOut({ scope: 'local' });
-  if (error) await storage.removeItem(STORAGE_KEY);
+  // Supabase puede devolver o lanzar un error sin haber borrado la sesión: se borra siempre
+  try { await supabase.auth.signOut({ scope: 'local' }); } catch {}
+  await storage.removeItem(STORAGE_KEY);
 }
 
 type Auth = {
@@ -67,7 +69,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const logout = async () => { await signOut(); setUser(null); };
+  // finally: la caché y el usuario se limpian aunque signOut falle
+  const logout = async () => {
+    try { await signOut(); }
+    finally { queryClient.clear(); setUser(null); }
+  };
   const resetPassword = async (email: string, token: string, password: string) => {
     if (password.length < 8) throw new Error(messages.weak_password);
     setRecovering(true); // evita que la sesión de recuperación cambie de pantalla

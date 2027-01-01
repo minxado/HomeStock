@@ -24,8 +24,8 @@ export function Chips({ label, items, value, onChange }: { label?: string; items
   );
 }
 
-export function ProductForm({ title, close, header, extra, ownId, initial, isNew, actions }: {
-  title: string; close?: boolean; header?: ReactNode; initial?: ProductInput; isNew?: boolean; ownId?: string;
+export function ProductForm({ title, close, header, extra, ownId, initial, isNew, nameLocked, actions }: {
+  title: string; close?: boolean; header?: ReactNode; initial?: ProductInput; isNew?: boolean; nameLocked?: boolean; ownId?: string;
   extra?: (leave: () => void) => ReactNode;
   actions: { title: string; run: (p: ProductInput, form: { reset: () => void; leave: () => void }) => Promise<void> }[];
 }) {
@@ -52,7 +52,8 @@ export function ProductForm({ title, close, header, extra, ownId, initial, isNew
     id ? null : { text: data ? text : 'Espera a que termine de cargar', live: !!data };
   // Mismo orden que en pantalla
   const issues = {
-    name: nameIssue(form.name, 60, (products.data ?? []).filter((p) => p.id !== ownId).map((p) => p.name)),
+    // El nombre solo es único entre productos personales
+    name: nameLocked ? null : nameIssue(form.name, 60, (products.data ?? []).filter((p) => p.id !== ownId && !p.catalog_product_id).map((p) => p.name)),
     category: missing(categories.data, value.category, 'Crea primero una categoría en Catálogo'),
     stock: isNew ? amountIssue(form.stock, form.unit) : null,
     min: amountIssue(form.min, form.unit),
@@ -77,7 +78,8 @@ export function ProductForm({ title, close, header, extra, ownId, initial, isNew
       </>
     }>
       {header}
-      <Field ref={nameRef} label="Nombre" value={form.name} onChangeText={set('name')} onBlur={blur('name')} error={show('name')} autoCapitalize="sentences" />
+      <Field ref={nameRef} label="Nombre" value={form.name} onChangeText={set('name')} onBlur={blur('name')} error={show('name')} autoCapitalize="sentences" editable={!nameLocked} />
+      {nameLocked ? <Text style={{ fontSize: font.small, color: color.muted }}>El nombre viene del catálogo y no se puede cambiar.</Text> : null}
       <View onLayout={(e) => { positions.current.category = e.nativeEvent.layout.y; }} style={{ gap: space.s }}>
         <Chips label="Categoría" items={categories.data ?? []} value={value.category} onChange={set('category')} />
         <ErrorText>{show('category')}</ErrorText>

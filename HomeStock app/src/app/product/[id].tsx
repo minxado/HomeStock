@@ -3,8 +3,9 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { useSubmit } from '../../features/auth/useSubmit';
-import { archiveProduct, updateProduct, useProducts } from '../../features/catalog/api';
+import { archiveProduct, updateProduct, useCatalog, useProducts } from '../../features/catalog/api';
 import { ProductForm } from '../../features/catalog/components';
+import { ProductImage } from '../../features/catalog/ProductImage';
 import { color, font } from '../../theme';
 import { Button, ErrorText, Screen } from '../../ui';
 import { Confirm } from '../../ui/overlays';
@@ -13,6 +14,7 @@ export default function ProductDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const products = useProducts();
   const client = useQueryClient();
+  const catalog = useCatalog();
   const [confirm, setConfirm] = useState(false);
   const { busy, error, run } = useSubmit();
   const p = products.data?.find((x) => x.id === id);
@@ -25,9 +27,14 @@ export default function ProductDetail() {
     );
   }
   return (
-    <ProductForm key={p.id} ownId={p.id} title={p.name}
+    <ProductForm key={p.id} ownId={p.id} title={p.name} nameLocked={!!p.catalog_product_id}
       initial={{ name: p.name, category: p.category_id, list: p.default_list_id, unit: p.unit, stock: String(p.stock), min: String(p.min_stock) }}
-      header={<Text style={{ fontSize: font.body, color: color.text }}>Existencia: {p.stock} {p.unit}</Text>}
+      header={
+        <>
+          {p.catalog_product_id ? <ProductImage name={p.name} height={160} path={catalog.data?.find((i) => i.id === p.catalog_product_id)?.image_path} /> : null}
+          <Text style={{ fontSize: font.body, color: color.text }}>Existencia: {p.stock} {p.unit}</Text>
+        </>
+      }
       extra={(leave) => (
         <>
           <ErrorText>{error}</ErrorText>

@@ -7,6 +7,7 @@ import { AddCatalogSheet } from '../../features/catalog/AddCatalogSheet';
 import { CatalogItem, useCatalog, useCategories, useProducts } from '../../features/catalog/api';
 import { Chips } from '../../features/catalog/components';
 import { ProductCard } from '../../features/catalog/ProductCard';
+import { matchesSearch } from '../../features/catalog/validation';
 import { color, font, space } from '../../theme';
 import { Button, ErrorText, Field, IconButton, Screen } from '../../ui';
 import { Sheet } from '../../ui/overlays';
@@ -31,7 +32,7 @@ export default function Catalog() {
     ? [{ id: 'all', name: 'Todas' }, ...names.map((n) => ({ id: n, name: n }))]
     : [{ id: 'all', name: 'Todas' }, { id: 'low', name: 'Por reponer' }, ...(categories.data ?? [])];
   const active = options.find((o) => o.id === filter);
-  const matches = (name: string) => name.toLowerCase().includes(search.trim().toLowerCase());
+  const matches = (name: string) => matchesSearch(name, search);
   const shown = (products.data ?? []).filter((p) =>
     (filter === 'all' || (filter === 'low' ? p.stock <= p.min_stock : p.category_id === filter)) && matches(p.name));
   const offered = (catalog.data ?? []).filter((i) => i.active && (filter === 'all' || i.category === filter) && matches(i.name));

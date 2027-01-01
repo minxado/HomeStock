@@ -39,8 +39,9 @@ export async function sendRecovery(email: string) {
   check((await supabase.auth.resetPasswordForEmail(clean(email))).error);
 }
 async function signOut() {
-  const { error } = await supabase.auth.signOut({ scope: 'local' });
-  if (error) await storage.removeItem(STORAGE_KEY);
+  // Supabase puede devolver o lanzar un error sin haber borrado la sesión: se borra siempre
+  try { await supabase.auth.signOut({ scope: 'local' }); } catch {}
+  await storage.removeItem(STORAGE_KEY);
 }
 
 type Auth = {

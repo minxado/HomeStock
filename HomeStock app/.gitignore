@@ -43,3 +43,8 @@ yarn-error.*
 .env
 .env.*
 !.env*.example
+
+# respaldos con datos reales
+respaldo-*.json
+restaurar.sql
+HomeStock-respaldos/

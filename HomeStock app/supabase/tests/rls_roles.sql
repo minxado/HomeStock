@@ -1,4 +1,4 @@
--- Requiere 20270102000000_roles.sql. Pegar completo en el SQL Editor de un proyecto de PRUEBAS. Termina en ROLLBACK.
+-- Requiere 20270102000000_roles.sql. Pegar completo en el SQL Editor. Crea usuarios de prueba y termina en ROLLBACK.
 begin;
 insert into auth.users (id, email, raw_user_meta_data)
 select ('00000000-0000-0000-0000-0000000000' || x)::uuid, x || '@roles.test', jsonb_build_object('username', 'roles_' || x)

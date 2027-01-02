@@ -51,3 +51,32 @@ Pega cada archivo completo en el SQL Editor. Las pruebas `rls_*` insertan usuari
 ## Pendiente para la etapa de fortalecimiento
 
 Edición simultánea: al guardar un producto se envían todos los campos del formulario, así que puede sobrescribir el mínimo de inventario que otro miembro haya cambiado mientras tanto.
+
+## Etapa 1: roles (`20270102000000_roles.sql`)
+
+Añade `owner` y `member` y garantiza que todo hogar con miembros tenga un OWNER. **Todavía no restringe acciones:** un MEMBER sigue pudiendo invitar y administrar categorías y listas hasta las migraciones 6 y 7.
+
+### Antes de aplicar en el proyecto que usa la app
+
+1. Ensaya en un segundo proyecto de pruebas: las 4 migraciones, la de roles y `tests/rls_roles.sql`.
+2. Ejecuta `respaldo/exportar_datos.sql` y guarda el resultado fuera del repositorio.
+3. Confirma en Settings → API que `private` no figura en los esquemas expuestos.
+
+### Aplicar y comprobar
+
+1. Pega `migrations/20270102000000_roles.sql` completo en el SQL Editor. Es una sola transacción.
+2. Ejecuta `tests/comprobar_roles.sql`: `hogares_sin_owner` y `cerrados_con_miembros` deben ser 0.
+
+`tests/rls_roles.sql` crea usuarios de prueba y termina en `ROLLBACK`: úsala en el proyecto de pruebas.
+
+### Revertir
+
+Pega `rollback/20270102000000_roles_reversion.sql`. Restaura el esquema anterior; se pierden los roles y las marcas de cierre. Solo vale antes de la migración 6.
+
+### Pruebas locales de concurrencia
+
+Requieren un PostgreSQL local desechable y `psql`. No necesitan Docker ni tocan Supabase.
+
+```
+node supabase/tests/local/probar_roles.mjs
+```
